@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: fraud-investigation-agent
+
+  # ── Datasource (H2 in-memory for demo) ──────────────────────────────────────
+  datasource:
+    url: jdbc:h2:mem:frauddb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  h2:
+    console:
+      enabled: true          # visit http://localhost:8080/h2-console in browser
+      path: /h2-console
+
+  # ── Spring AI / Anthropic ────────────────────────────────────────────────────
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:your-api-key-here}   # set env var or replace
+      chat:
+        options:
+          model: claude-sonnet-4-20250514
+          max-tokens: 1024
+          temperature: 0.1    # low temp for deterministic routing decisions
+
+    openai:
+        api-key: ${OPENAI_API_KEY}
+        chat:
+          options:
+            model: gpt-4o
+# ── Server ───────────────────────────────────────────────────────────────────
+server:
+  port: 8080
+
+# ── Fraud Agent Config ────────────────────────────────────────────────────────
+fraud:
+  agent:
+    confidence-threshold: 0.85   # loop exits when confidence >= this
+    max-iterations: 5             # hard safety valve — never spin forever
+    risk-block-threshold: 0.75    # riskScore above this → BLOCK verdict
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+logging:
+  level:
+    com.banking.fraud: DEBUG
+    org.springframework.ai: INFO
